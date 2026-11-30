@@ -1,0 +1,4 @@
+# GitHub's source archives (and the Zenodo deposit made from a release) carry
+# no .git, so setuptools-scm reads the version from this file instead; git
+# fills its placeholders in when it builds the archive.
+.git_archival.txt  export-subst

@@ -957,8 +957,12 @@ docker pull ghcr.io/neutrons-ai/aure:latest
 
 ### Build locally
 
+The image's version comes from the git tags, which the build context does not
+carry, so pass it in (`python -m setuptools_scm` works too, from an environment
+that has it):
+
 ```bash
-docker build -t aure .
+docker build --build-arg AURE_VERSION="$(pipx run setuptools-scm)" -t aure .
 ```
 
 ### Run

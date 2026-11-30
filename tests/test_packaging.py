@@ -19,6 +19,7 @@ These tests build a real wheel and look inside it, so the gap cannot reopen.
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -96,9 +97,15 @@ def wheel_namelist(tmp_path_factory: pytest.TempPathFactory) -> list[str]:
     # faster. It fails when setuptools is absent from the active venv (the
     # default for Python 3.12+ venvs), so fall back to an isolated build.
     attempts = [[*base, "--no-build-isolation", str(pristine)], [*base, str(pristine)]]
+    # The copy has no .git, so setuptools-scm cannot derive a version and the
+    # build would fail -- and a failed build skips every test below. This
+    # wheel is only opened, never installed, so any version will do.
+    env = {**os.environ, "SETUPTOOLS_SCM_PRETEND_VERSION_FOR_AURE": "0.0.0"}
     result = None
     for command in attempts:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=900)
+        result = subprocess.run(
+            command, capture_output=True, text=True, timeout=900, env=env
+        )
         if result.returncode == 0:
             break
     if result is None or result.returncode != 0:

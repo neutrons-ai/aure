@@ -1,4 +1,4 @@
-"""The version is declared once, in ``pyproject.toml``.
+"""The version is declared once, by the git tag.
 
 It used to be declared twice. ``cli.py`` carried ``version="0.1.0"`` in its
 ``--version`` option and never moved, so every release from 0.1 onwards
@@ -9,13 +9,20 @@ identify a build".
 
 A version that disagrees with the package it names is worse than no version,
 because it gets recorded into provenance and believed.
+
+Then it was declared once, as a literal in ``pyproject.toml`` bumped by hand
+before each tag. ``v1.1.0`` was tagged without the bump, so the 1.1.0 release
+reported 1.0.2. setuptools-scm now derives it from the tag, so there is no
+literal left to forget.
 """
 
+import subprocess
 from importlib import metadata
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from packaging.version import Version
 
 import aure
 from aure.cli import cli
@@ -40,24 +47,56 @@ def test_the_version_is_not_a_literal_in_the_cli():
     assert 'version_option(version="' not in source
 
 
-def test_the_installed_version_matches_pyproject():
-    """Catches a stale editable install as well as a code-side drift.
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
-    Skipped when this is not a source checkout — a wheel has no pyproject, and
-    the question does not arise.
-    """
+
+def test_pyproject_declares_no_version_literal():
+    """Pinned because a hand-bumped literal is how 1.1.0 came to report 1.0.2."""
     try:
         import tomllib
     except ImportError:  # pragma: no cover - Python 3.10
         pytest.skip("tomllib needs Python 3.11+")
 
-    pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    pyproject = REPO_ROOT / "pyproject.toml"
     if not pyproject.is_file():  # pragma: no cover - installed, not a checkout
         pytest.skip("not a source checkout")
 
-    declared = tomllib.loads(pyproject.read_text())["project"]["version"]
+    project = tomllib.loads(pyproject.read_text())["project"]
 
-    assert aure.__version__ == declared, (
-        f"installed metadata says {aure.__version__}, pyproject says "
-        f"{declared} — reinstall with `pip install -e . --no-deps`"
+    assert "version" not in project
+    assert "version" in project.get("dynamic", [])
+
+
+def _latest_tag() -> str | None:
+    """The newest ``v*`` tag reachable from HEAD, or ``None`` without one."""
+    try:
+        result = subprocess.run(
+            ["git", "describe", "--tags", "--abbrev=0", "--match", "v*"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):  # pragma: no cover - no git
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def test_the_installed_version_is_not_older_than_the_latest_tag():
+    """Catches an editable install made before the latest release.
+
+    An editable install records its version when it is installed, so it lags
+    every commit after that; an exact match would fail all the time. Lagging
+    behind a *release* is the case that matters: the install would record the
+    previous release's version for code that includes the new one.
+
+    Skipped without a tag in reach: not a git checkout, or a shallow clone.
+    """
+    tag = _latest_tag()
+    if tag is None:
+        pytest.skip("no v* tag reachable from HEAD")
+
+    assert Version(aure.__version__) >= Version(tag.removeprefix("v")), (
+        f"installed metadata says {aure.__version__}, but {tag} is in this "
+        "checkout — reinstall with `pip install -e . --no-deps`"
     )

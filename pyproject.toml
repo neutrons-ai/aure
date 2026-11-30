@@ -1,10 +1,15 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=64", "setuptools-scm>=8", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "aure"
-version = "1.0.2"
+# The version is the git tag: v1.1.0 builds as 1.1.0, and three commits later as
+# 1.1.1.dev3+g<sha>. A literal here was bumped by hand before each tag, and
+# v1.1.0 was tagged without it, so the 1.1.0 release reported 1.0.2 from
+# `aure --version` and wrote 1.0.2 into every run_info.json. To release, push
+# the tag; nothing else to edit.
+dynamic = ["version"]
 description = "Thin film reflectivity sample builder with neural network foundation model"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -38,6 +43,11 @@ export = [
   "nr-isaac-format @ git+https://github.com/isaac-neutrons/nr-isaac-format.git",
 ]
 all = ["aure[dev,export]"]
+
+# No fallback_version on purpose: a build with no git history and no
+# SETUPTOOLS_SCM_PRETEND_VERSION_FOR_AURE fails instead of shipping a made-up
+# number. The Dockerfile gets its version as a build argument for that reason.
+[tool.setuptools_scm]
 
 [tool.setuptools.packages.find]
 where = ["src"]

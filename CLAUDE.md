@@ -131,3 +131,4 @@ The ISAAC AI-Ready Data exporter ([src/aure/exporters/isaac.py](src/aure/exporte
 - `route_*` functions in `nodes/routing.py` must be pure — the runner calls them to pick the next node and they must not have side effects.
 - Pre-commit hooks are authoritative for formatting (ruff + taplo + yamllint). Don't hand-format files differently.
 - Docker image (`ghcr.io/neutrons-ai/aure`) installs `[export]` and uses `aure` as ENTRYPOINT — changes to the CLI surface area are user-visible there.
+- The version is the git tag (setuptools-scm): a release is pushing `vX.Y.Z`, with nothing to bump. Never add a `version =` literal to `pyproject.toml` (`tests/test_version.py` pins its absence). A build without git history needs `SETUPTOOLS_SCM_PRETEND_VERSION_FOR_AURE`, which is how the Dockerfile gets its version (`AURE_VERSION` build arg, computed in CI); an editable install keeps the version it was installed with, so reinstall after pulling a new tag.

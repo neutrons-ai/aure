@@ -18,6 +18,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          # Full history and tags: the package version is derived from them,
+          # and tests/test_version.py checks it against the latest tag.
+          fetch-depth: 0
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
