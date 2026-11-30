@@ -7,7 +7,7 @@ description: >
   batteries, electrochemistry, SEI, lithium plating, anodes, or cathodes.
 metadata:
   author: aure
-  version: "1.0"
+  version: "1.1"
 ---
 
 ## SEI Layer Properties
@@ -46,6 +46,10 @@ Lithium metal plating appears between the SEI and the electrode (e.g., copper).
 
 ## Electrochemical Cell Conventions
 
+- Lithium plating reduces the native copper oxide. On a cycled copper electrode a
+  plated lithium-rich layer takes the oxide's place: a plated-layer hypothesis
+  removes the copper oxide in the same step, rather than stacking the plated layer
+  on top of it.
 - If the description says the native oxide "reduces away", do NOT include an
   oxide layer; replace it with the hypothesized SEI/plating layer(s).
 - Layer ordering for a typical battery electrode (substrate to ambient):
