@@ -15,6 +15,21 @@ from typing import Dict, Any
 
 from ..tools.feature_tools import format_critical_edge_line
 
+#: What a prompt says under its Domain Knowledge heading when skills are
+#: active. The skill text itself is the system message
+#: (:func:`aure.llm.prompt_messages`): kept out of the prompt, it renders the
+#: same bytes for every call with the same skills, which is what lets the
+#: provider serve it from its prompt cache.
+DOMAIN_KNOWLEDGE_IN_SYSTEM = "(given in the system message)"
+
+#: What a prompt says under that heading when no skill is active.
+NO_DOMAIN_KNOWLEDGE = "(no additional domain knowledge)"
+
+
+def domain_knowledge(skill_context: str) -> str:
+    """The line a prompt carries under its Domain Knowledge heading."""
+    return DOMAIN_KNOWLEDGE_IN_SYSTEM if skill_context else NO_DOMAIN_KNOWLEDGE
+
 
 # ============================================================================
 # SAMPLE DESCRIPTION PARSING
@@ -28,7 +43,7 @@ The user describes their sample as:
 {hypothesis_section}
 
 ## Domain Knowledge
-{skill_context}
+{domain_knowledge}
 
 Extract the following information in JSON format:
 {{
@@ -128,7 +143,9 @@ def format_sample_parse_prompt(
     Args:
         description: Free-form sample description from the user
         hypothesis: Optional hypothesis to test
-        skill_context: Domain knowledge injected from activated skills
+        skill_context: Concatenated skill bodies. Not rendered here: the
+            call site sends them as the system message
+            (:func:`aure.llm.prompt_messages`), and the prompt says so.
 
     Returns:
         Formatted prompt string ready for LLM invocation
@@ -140,7 +157,7 @@ def format_sample_parse_prompt(
     return SAMPLE_PARSE_PROMPT.format(
         description=description,
         hypothesis_section=hypothesis_section,
-        skill_context=skill_context or "(no additional domain knowledge)",
+        domain_knowledge=domain_knowledge(skill_context),
     )
 
 
@@ -154,7 +171,7 @@ start by fitting the baseline model below; this list is consulted only when
 parameter-only refinement fails to reach the χ² acceptance threshold.
 
 ## Domain Knowledge (active skills)
-{skill_context}
+{domain_knowledge}
 
 ## Sample Description
 {sample_description}
@@ -393,7 +410,7 @@ def format_structural_hypothesis_prompt(
         or "(none)"
     )
     return STRUCTURAL_HYPOTHESIS_PROMPT.format(
-        skill_context=skill_context or "(no additional domain knowledge)",
+        domain_knowledge=domain_knowledge(skill_context),
         sample_description=sample_description or "(not provided)",
         substrate=f"{sub.get('name', '?')} (SLD {sub.get('sld', '?')})",
         layers=layer_str,
@@ -413,7 +430,7 @@ def format_structural_hypothesis_prompt(
 FIT_EVALUATION_PROMPT = """You are evaluating the results of a neutron reflectivity fit.
 
 ## Domain Knowledge
-{skill_context}
+{domain_knowledge}
 
 ## Sample Description
 {sample_description}
@@ -1069,7 +1086,7 @@ def format_fit_evaluation_prompt(
             posterior=posterior,
             comparison=model_comparison,
         ),
-        skill_context=skill_context or "(no additional domain knowledge)",
+        domain_knowledge=domain_knowledge(skill_context),
         per_file_chi2=_format_per_file_chi2(per_file_results),
         trajectory=_format_trajectory(fit_history, chi_squared, bic),
         structural_hypotheses=_format_structural_hypotheses(structural_hypotheses),
@@ -1094,7 +1111,7 @@ evaluator's concerns. Reconsider the list in light of that evidence and the
 (possibly newly-activated) domain skills below.
 
 ## Domain Knowledge (active skills, refreshed)
-{skill_context}
+{domain_knowledge}
 
 ## Sample Description
 {sample_description}
@@ -1213,7 +1230,7 @@ def format_hypothesis_revision_prompt(
     )
 
     return HYPOTHESIS_REVISION_PROMPT.format(
-        skill_context=skill_context or "(no additional domain knowledge)",
+        domain_knowledge=domain_knowledge(skill_context),
         sample_description=sample_description or "(not provided)",
         current_model_json=current_model_json,
         trajectory=_format_trajectory(fit_history, chi_squared, bic),
@@ -1235,7 +1252,7 @@ def format_hypothesis_revision_prompt(
 MODEL_REFINEMENT_PROMPT = """You are refining a neutron reflectivity model (refl1d script) that did not fit well enough.
 
 ## Domain Knowledge
-{skill_context}
+{domain_knowledge}
 
 ## Sample Description
 {sample_description}
@@ -1280,7 +1297,7 @@ Rules:
 8. NEVER change the fitting engine/method. The fitting method is chosen by the workflow — focus only on the model.
 9. NEVER change the back-reflection/measurement geometry. If the current model uses `back_reflectivity(...)` or `back_absorption(...)`, you MUST keep it. Do NOT reverse the layer order or swap the fronting/backing media.
 10. NEVER change error bars, resolution, or Q-range — these are experimental parameters.
-11. Apply all domain-specific rules from the Domain Knowledge section above.
+11. Apply all domain-specific rules from the domain knowledge in the system message.
 
 {user_constraints}
 
@@ -1379,7 +1396,7 @@ def format_model_refinement_prompt(
             residual_analysis=_format_residual_analysis(
                 fit_result.get("residual_analysis")
             ),
-            skill_context=skill_context or "(no additional domain knowledge)",
+            domain_knowledge=domain_knowledge(skill_context),
         )
         + feedback_section
     )
@@ -1392,7 +1409,7 @@ def format_model_refinement_prompt(
 MODEL_REFINEMENT_JSON_PROMPT = """You are refining a neutron reflectivity model that did not fit well enough.
 
 ## Domain Knowledge
-{skill_context}
+{domain_knowledge}
 
 ## Sample Description
 {sample_description}
@@ -1535,7 +1552,7 @@ Rules:
     roughness is held (rule 3a): the held value wins and the tie is discarded.
 5. Use best-fit parameter values as starting points where physically reasonable.
 6. Unless the data is stated as perfectly normalized, keep intensity varying (fixed: false).
-7. Apply all domain-specific rules from the Domain Knowledge section above.
+7. Apply all domain-specific rules from the domain knowledge in the system message.
 8. sample_broadening and theta_offset only work with angle-based probes (multi-segment data with theta info). Only set "enabled": true when angle info is available and the fit quality warrants it. These give each segment independent resolution/alignment corrections.
 9. When sample_broadening or theta_offset are already enabled and hitting bounds, widen their ranges.
 9b. background fits a constant incoherent background (works with any data). Only enable it if the user asked for it or if the high-Q residuals plateau above the model (a sign of unmodelled background). When enabled it is tied across each state's data files.
@@ -1736,7 +1753,7 @@ def format_model_refinement_prompt_json(
                 fit_result.get("residual_analysis"),
                 fit_result.get("per_state_residual_analysis"),
             ),
-            skill_context=skill_context or "(no additional domain knowledge)",
+            domain_knowledge=domain_knowledge(skill_context),
             structural_hypotheses=_format_structural_hypotheses(structural_hypotheses),
             baseline_model_section=_format_baseline_model_section(
                 baseline_model, current_model

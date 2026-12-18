@@ -25,7 +25,7 @@ from typing import Dict, Any
 
 from ..state import ReflectivityState, Message, LLMCallRecord
 from ..tools.data_tools import load_reflectivity_data, validate_reflectivity_data
-from ..llm import llm_available, get_llm, invoke_with_timeout
+from ..llm import llm_available, get_llm, invoke_with_timeout, prompt_messages
 from ..skills import SkillRegistry, select_skills, load_skill_context
 from .. import instruments
 from .hypotheses import normalize_hypothesis_states
@@ -320,9 +320,7 @@ def parse_sample_with_llm(
         description, hypothesis, skill_context=skill_context
     )
 
-    from langchain_core.messages import HumanMessage
-
-    response = invoke_with_timeout(llm, [HumanMessage(content=prompt)])
+    response = invoke_with_timeout(llm, prompt_messages(prompt, skill_context))
 
     # Extract JSON from response
     content = response.content
@@ -423,8 +421,6 @@ def generate_structural_hypotheses_with_llm(
     if not llm_available():
         return []
 
-    from langchain_core.messages import HumanMessage
-
     prompt = format_structural_hypothesis_prompt(
         sample_description=sample_description,
         parsed_sample=parsed_sample,
@@ -436,7 +432,7 @@ def generate_structural_hypotheses_with_llm(
     )
     llm = get_llm()
     try:
-        response = invoke_with_timeout(llm, [HumanMessage(content=prompt)])
+        response = invoke_with_timeout(llm, prompt_messages(prompt, skill_context))
     except Exception as e:
         logger.warning("[INTAKE] Structural hypothesis LLM call failed: %s", e)
         return []

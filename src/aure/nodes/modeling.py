@@ -21,7 +21,7 @@ from typing import Dict, Any, List
 from langchain_core.messages import HumanMessage
 
 from ..state import ReflectivityState, Message, LLMCallRecord
-from ..llm import llm_available, get_llm, invoke_with_timeout
+from ..llm import llm_available, get_llm, invoke_with_timeout, prompt_messages
 from ..config import format_user_constraints
 from ..skills import SkillRegistry, load_skill_context
 from .hypotheses import merge_structural_hypotheses
@@ -465,7 +465,7 @@ def _refine_model(state: ReflectivityState) -> Dict[str, Any]:
             updates["pending_user_feedback"] = None
 
         llm = get_llm()
-        response = invoke_with_timeout(llm, [HumanMessage(content=prompt)])
+        response = invoke_with_timeout(llm, prompt_messages(prompt, skill_context))
         raw = response.content.strip()
 
         # Strip markdown fences if present

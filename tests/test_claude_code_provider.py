@@ -271,11 +271,16 @@ def test_a_non_ascii_prompt_survives_a_non_utf8_locale(fake_claude):
 
 
 def test_system_messages_reach_the_system_prompt(fake_claude):
-    _chat().invoke(
+    """The system text goes to ``--system-prompt``, which Claude Code caches
+    across processes, and only the human text goes to stdin."""
+    fake_claude.script({"echo_prompt": True})
+    reply = _chat().invoke(
         [SystemMessage(content="be terse"), HumanMessage(content="fit this")]
     )
     (argv,) = fake_claude.calls
     assert "be terse" in argv[argv.index("--system-prompt") + 1]
+    assert fake_claude.prompts == ["fit this"]
+    assert reply.content == "fit this"
 
 
 def test_role_tuples_are_accepted(fake_claude):

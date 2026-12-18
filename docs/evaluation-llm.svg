@@ -106,14 +106,14 @@
     <rect width="560" height="736" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
     <rect width="560" height="32" rx="10" fill="#334155"/>
     <rect y="22" width="560" height="10" fill="#334155"/>
-    <text x="16" y="22" font-size="13" font-weight="700" fill="#ffffff">HumanMessage  (single message, no SystemMessage)</text>
+    <text x="16" y="22" font-size="13" font-weight="700" fill="#ffffff">SystemMessage (skill text)  +  HumanMessage (below)</text>
 
     <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11">
       <text x="16" y="54" fill="#0f172a">"You are evaluating the results of a</text>
       <text x="16" y="68" fill="#0f172a"> neutron reflectivity fit."</text>
 
       <text x="16" y="92" fill="#334155">## Domain Knowledge</text>
-      <text x="26" y="106" fill="#d97706">{skill_context}</text>
+      <text x="26" y="106" fill="#d97706">(given in the system message)</text>
 
       <text x="16" y="128" fill="#334155">## Sample Description  /  ## User's Hypothesis</text>
       <text x="26" y="142" fill="#db2777">{sample_description}   {hypothesis}</text>
@@ -185,7 +185,7 @@
     <rect y="24" width="430" height="12" fill="#d97706"/>
     <text x="20" y="24" font-size="14" font-weight="700" fill="#ffffff">analyze_fit_quality_with_llm()</text>
     <text x="20" y="64" font-size="12" fill="#1c1917">via <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-weight="700">aure.llm.get_llm(temperature=0)</tspan></text>
-    <text x="20" y="88" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#44403c">llm.invoke([HumanMessage(content=prompt)])</text>
+    <text x="20" y="88" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#44403c">llm.invoke(prompt_messages(prompt, skill_context))</text>
     <text x="20" y="112" font-size="11" fill="#78716c">on JSON parse failure → falls back to</text>
     <text x="20" y="128" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#78716c">_simple_evaluation()</text>
     <text x="20" y="144" font-size="11" fill="#78716c">(heuristic verdict from χ² vs CHI2_MAX)</text>

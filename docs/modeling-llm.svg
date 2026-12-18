@@ -107,14 +107,14 @@
     <rect width="540" height="640" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
     <rect width="540" height="32" rx="10" fill="#334155"/>
     <rect y="22" width="540" height="10" fill="#334155"/>
-    <text x="16" y="22" font-size="13" font-weight="700" fill="#ffffff">HumanMessage  (single message, no SystemMessage)</text>
+    <text x="16" y="22" font-size="13" font-weight="700" fill="#ffffff">SystemMessage (skill text)  +  HumanMessage (below)</text>
 
     <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11">
       <text x="16" y="54" fill="#0f172a">"You are refining a neutron reflectivity</text>
       <text x="16" y="68" fill="#0f172a"> model that did not fit well enough."</text>
 
       <text x="16" y="92" fill="#334155">## Domain Knowledge</text>
-      <text x="26" y="106" fill="#d97706">{skill_context}</text>
+      <text x="26" y="106" fill="#d97706">(given in the system message)</text>
 
       <text x="16" y="128" fill="#334155">## Sample Description</text>
       <text x="26" y="142" fill="#0f172a">{sample_description}</text>
@@ -183,7 +183,7 @@
     <rect y="24" width="450" height="12" fill="#d97706"/>
     <text x="20" y="24" font-size="14" font-weight="700" fill="#ffffff">_refine_model()</text>
     <text x="20" y="64" font-size="12" fill="#1c1917">via <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-weight="700">aure.llm.get_llm(temperature=0)</tspan></text>
-    <text x="20" y="88" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#44403c">llm.invoke([HumanMessage(content=prompt)])</text>
+    <text x="20" y="88" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#44403c">llm.invoke(prompt_messages(prompt, skill_context))</text>
     <text x="20" y="112" font-size="11" fill="#78716c">_parse_model_json → _validate_model_json;</text>
     <text x="20" y="128" font-size="11" fill="#78716c">on invalid JSON → fall back to</text>
     <text x="20" y="144" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#78716c">_widen_all_bounds_json(current_model)</text>

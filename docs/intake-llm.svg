@@ -20,7 +20,7 @@
 
   <!-- Title -->
   <text x="840" y="46" text-anchor="middle" font-size="30" font-weight="700" fill="#0f172a">intake · the three LLM calls that turn a file + description into the initial state</text>
-  <text x="840" y="76" text-anchor="middle" font-size="16" fill="#475569">Each call is one HumanMessage at <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#0f172a">temperature=0</tspan>; outputs seed <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#0f172a">state.dq_is_fwhm</tspan>, <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#0f172a">parsed_sample</tspan>, <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#0f172a">structural_hypotheses</tspan></text>
+  <text x="840" y="76" text-anchor="middle" font-size="16" fill="#475569">Skill text goes as a SystemMessage, the request as a HumanMessage, at <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#0f172a">temperature=0</tspan>; outputs seed <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#0f172a">state.dq_is_fwhm</tspan>, <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#0f172a">parsed_sample</tspan>, <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#0f172a">structural_hypotheses</tspan></text>
 
   <!-- Column header labels -->
   <text x="40" y="120" font-size="14" font-weight="700" fill="#64748b" letter-spacing="2">INPUT</text>
@@ -137,12 +137,12 @@
     <rect width="560" height="258" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
     <rect width="560" height="32" rx="10" fill="#334155"/>
     <rect y="22" width="560" height="10" fill="#334155"/>
-    <text x="14" y="22" font-size="13" font-weight="700" fill="#ffffff">SAMPLE_PARSE_PROMPT  (HumanMessage)</text>
+    <text x="14" y="22" font-size="13" font-weight="700" fill="#ffffff">SAMPLE_PARSE_PROMPT  (SystemMessage + HumanMessage)</text>
     <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11">
       <text x="14" y="52" fill="#0f172a">"You are analyzing a neutron reflectivity</text>
       <text x="14" y="66" fill="#0f172a"> experiment."  user describes: "{description}"</text>
       <text x="14" y="82" fill="#db2777">{hypothesis_section}</text>
-      <text x="14" y="100" fill="#334155">## Domain Knowledge  {skill_context}</text>
+      <text x="14" y="100" fill="#334155">## Domain Knowledge  (given in the system message)</text>
       <text x="14" y="120" fill="#334155">Extract the following info in JSON:</text>
       <text x="24" y="136" fill="#3b82f6">"substrate": {name, sld, roughness}</text>
       <text x="24" y="150" fill="#3b82f6">"layers": [ {name, sld, sld_min/max,</text>
@@ -162,7 +162,7 @@
     <rect y="22" width="300" height="12" fill="#d97706"/>
     <text x="16" y="23" font-size="13" font-weight="700" fill="#ffffff">parse_sample_with_llm()</text>
     <text x="14" y="56" font-size="11" fill="#1c1917">via <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-weight="700">get_llm(temperature=0)</tspan></text>
-    <text x="14" y="76" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#44403c">invoke_with_timeout(llm, [Human])</text>
+    <text x="14" y="76" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#44403c">invoke_with_timeout(llm, [System, Human])</text>
     <text x="14" y="100" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#78716c">_fix_llm_json(): strip fences,</text>
     <text x="14" y="116" font-size="10.5" fill="#78716c">trailing commas, // comments</text>
     <text x="14" y="140" font-size="10.5" fill="#78716c">raises on no JSON — non-fatal,</text>
@@ -230,7 +230,7 @@
     <rect width="560" height="262" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
     <rect width="560" height="32" rx="10" fill="#334155"/>
     <rect y="22" width="560" height="10" fill="#334155"/>
-    <text x="14" y="22" font-size="13" font-weight="700" fill="#ffffff">STRUCTURAL_HYPOTHESIS_PROMPT  (HumanMessage)</text>
+    <text x="14" y="22" font-size="13" font-weight="700" fill="#ffffff">STRUCTURAL_HYPOTHESIS_PROMPT  (SystemMessage + HumanMessage)</text>
     <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11">
       <text x="14" y="50" fill="#0f172a">"You are producing a ranked list of candidate</text>
       <text x="14" y="64" fill="#0f172a"> structural changes …"</text>
@@ -254,7 +254,7 @@
     <rect y="22" width="300" height="12" fill="#d97706"/>
     <text x="14" y="23" font-size="11" font-weight="700" fill="#ffffff">generate_structural_hypotheses_with_llm()</text>
     <text x="14" y="56" font-size="11" fill="#1c1917">via <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-weight="700">get_llm(temperature=0)</tspan></text>
-    <text x="14" y="76" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#44403c">invoke_with_timeout(llm, [Human])</text>
+    <text x="14" y="76" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#44403c">invoke_with_timeout(llm, [System, Human])</text>
     <text x="14" y="100" font-size="10.5" fill="#78716c">never raises → [] on any failure</text>
     <text x="14" y="124" font-size="10.5" fill="#78716c">stamps each item with:</text>
     <text x="14" y="140" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#78716c">id, status="pending",</text>

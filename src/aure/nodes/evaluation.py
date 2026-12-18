@@ -17,7 +17,6 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
 import numpy as np
-from langchain_core.messages import HumanMessage
 
 from ..state import ReflectivityState, FitResult, Message, LLMCallRecord
 from ..tools.posterior_tools import (
@@ -27,7 +26,7 @@ from ..tools.posterior_tools import (
     evidence_record,
     evidence_settings,
 )
-from ..llm import llm_available, get_llm, invoke_with_timeout
+from ..llm import llm_available, get_llm, invoke_with_timeout, prompt_messages
 from ..config import format_user_criteria
 from ..skills import SkillRegistry, load_skill_context, select_skills
 from .hypotheses import (
@@ -1368,7 +1367,7 @@ def propose_hypothesis_revision_with_llm(
         state_names=_state_names(state),
         features=state.get("extracted_features"),
     )
-    response = invoke_with_timeout(llm, [HumanMessage(content=prompt)])
+    response = invoke_with_timeout(llm, prompt_messages(prompt, skill_context))
     match = re.search(r"\{[\s\S]*\}", response.content)
     if not match:
         return {"new_hypotheses": [], "ranking": []}
@@ -1582,7 +1581,7 @@ def analyze_fit_quality_with_llm(
         interactive=interactive,
     )
 
-    response = invoke_with_timeout(llm, [HumanMessage(content=prompt)])
+    response = invoke_with_timeout(llm, prompt_messages(prompt, skill_context))
     content = response.content
 
     # Extract JSON from response
